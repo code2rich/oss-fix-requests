@@ -1,0 +1,54 @@
+name: 认领命令
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  issues: write
+jobs:
+  handle:
+    if: ${{ !github.event.issue.pull_request && startsWith(github.event.comment.body, '/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.comment.body.trim();
+            const user = context.payload.comment.user.login;
+            const issue = context.payload.issue;
+            const base = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+            const labels = issue.labels.map(l => l.name);
+            const assignees = (issue.assignees || []).map(a => a.login);
+            const status = ['待认领', '处理中', '已提交', '已完成'];
+            const setStatus = async (s) => {
+              const keep = labels.filter(l => !status.includes(l));
+              await github.rest.issues.setLabels({ ...base, labels: [...keep, s] });
+            };
+            const say = (t) => github.rest.issues.createComment({ ...base, body: t });
+            const cmd = body.split(/\s+/)[0];
+            if (cmd === '/claim') {
+              if (assignees.length && !assignees.includes(user)) {
+                return say(`@${user} 这单已由 @${assignees.join(', @')} 认领。超过 3 天没进展可以再留言 /claim 接手，或在评论里商量拆分。`);
+              }
+              try { await github.rest.issues.addAssignees({ ...base, assignees: [user] }); } catch (e) { core.warning(e.message); }
+              await setStatus('处理中');
+              return say(`@${user} 已认领 ✅ 交付后留言 \`/submit <链接>\`；做不了请 \`/unclaim\`。`);
+            }
+            if (cmd === '/unclaim') {
+              await github.rest.issues.removeAssignees({ ...base, assignees: [user] });
+              await setStatus('待认领');
+              return say(`@${user} 已放弃，这单重新开放认领。`);
+            }
+            if (cmd === '/submit') {
+              const link = body.split(/\s+/)[1];
+              if (!link) return say(`@${user} 请带上链接：\`/submit https://github.com/...\``);
+              await setStatus('已提交');
+              return say(`@${user} 已交付：${link}\n@${issue.user.login} 请到原仓库查看，满意了留言 \`/done\` 关单。`);
+            }
+            if (cmd === '/done') {
+              const perm = (await github.rest.repos.getCollaboratorPermissionLevel({ owner: context.repo.owner, repo: context.repo.repo, username: user })).data.permission;
+              if (user !== issue.user.login && !['admin', 'write', 'maintain'].includes(perm)) {
+                return say(`@${user} 只有需求发起人或维护者可以关单。`);
+              }
+              await setStatus('已完成');
+              await github.rest.issues.update({ ...base, state: 'closed', state_reason: 'completed' });
+            }

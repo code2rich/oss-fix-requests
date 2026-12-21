@@ -1,0 +1,22 @@
+name: 我要接单（接单人名录）
+description: 登记你能接什么活，方便需求方找人、也方便别人找你
+title: "[接单人] <你的 GitHub ID>"
+labels: ["接单人"]
+body:
+  - type: textarea
+    id: skills
+    attributes:
+      label: 擅长什么
+      placeholder: 语言 / 领域，例如 Go、Rust、前端、性能优化、代码审查
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: 用什么 AI 工具 / 模型（可选）
+      placeholder: Claude Code、Codex、Gemini CLI……
+  - type: input
+    id: capacity
+    attributes:
+      label: 大概能接多少
+      placeholder: 例如 每周 2-3 单、月末额度富余时多接
