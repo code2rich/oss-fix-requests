@@ -1,0 +1,52 @@
+name: 修 Bug / 提 PR 需求
+description: 请有富余 AI 额度的朋友帮你的开源项目修 Bug、补测试、做审查
+title: "[需求] <仓库名>：<一句话说要做什么>"
+labels: ["待认领"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: 仓库链接
+      placeholder: https://github.com/owner/repo（分支不是默认分支请写上）
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 修 Bug
+        - 新功能（小）
+        - 补测试
+        - 代码审查 / 排查报告
+        - 性能优化
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 要做什么
+      description: 现象、复现步骤、相关 issue 链接
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 怎么算做完
+      description: 期望结果，例如「某测试通过」「输出和改前一致且快 30%」
+    validations:
+      required: true
+  - type: textarea
+    id: howto
+    attributes:
+      label: 怎么跑起来 / 跑测试
+      description: 环境要求和命令
+      render: shell
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 这是开源项目，我是维护者或者愿意自己去推动合并
+          required: true
