@@ -60,4 +60,4 @@
 | allstoalls/pcc：str 判断函数支持 Unicode（#218） | [PR #224](https://github.com/allstoalls/pcc/pull/224)（已合并） |
 | hibetterheyj/pdf-ocr-translate：链路优化与翻译质量 | [Issue #1](https://github.com/hibetterheyj/pdf-ocr-translate/issues/1) |
 | ivan7wl/cc_task：协程库深度审查 | [Issue #2](https://github.com/ivan7wl/cc_task/issues/2) |
-| iKeepLearn/db-back-tool：自动安装 p7zip | [PR #3](https://github.com/iKeepLearn/db-back-tool/pull/3) |
+| iKeepLearn/db-back-tool：自动安装 p7zip | [PR #3](https://github.com/iKeepLearn/db-back-tool/pull/3)（已合并） |
